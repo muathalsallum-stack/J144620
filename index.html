@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول الاختبارات النهائية — كلية البدائع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mech-accent: #3b8aff;
+  --mech-glow: rgba(59,138,255,0.18);
+  --cs-accent: #00e5c8;
+  --cs-glow: rgba(0,229,200,0.15);
+  --bg: #080c16;
+  --surface: #0f1525;
+  --surface2: #131d30;
+  --border: rgba(255,255,255,0.07);
+  --text: #f0f4ff;
+  --text2: rgba(200,220,255,0.55);
+  --radius: 20px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BG NOISE ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0;
+}
+
+/* ── SPLASH ── */
+#splash {
+  position:fixed; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  z-index:100;
+  padding:24px;
+  background: radial-gradient(ellipse at 30% 20%, rgba(59,138,255,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(0,229,200,0.06) 0%, transparent 60%),
+              var(--bg);
+}
+
+.splash-badge {
+  font-size:12px; font-weight:700; letter-spacing:.12em;
+  color:var(--text2); text-transform:uppercase;
+  margin-bottom:10px;
+  border:1px solid var(--border);
+  padding:5px 14px; border-radius:50px;
+}
+
+.splash-title {
+  font-size:clamp(26px,6vw,42px);
+  font-weight:900; text-align:center;
+  line-height:1.15; margin-bottom:6px;
+}
+
+.splash-title em { font-style:normal; }
+.splash-title em.blue { color:var(--mech-accent); }
+.splash-title em.teal { color:var(--cs-accent); }
+
+.splash-sub {
+  font-size:14px; color:var(--text2);
+  text-align:center; margin-bottom:40px;
+}
+
+.dept-cards {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:16px; width:100%; max-width:540px;
+}
+
+.dept-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:28px 22px;
+  border:1px solid var(--border);
+  cursor:pointer;
+  text-align:center;
+  transition:all .25s ease;
+  position:relative; overflow:hidden;
+}
+
+.dept-card::before {
+  content:'';
+  position:absolute; inset:0;
+  opacity:0; transition:opacity .25s;
+}
+
+.dept-card.mech::before { background:radial-gradient(circle at 50% 0%, var(--mech-glow), transparent 70%); }
+.dept-card.cs::before   { background:radial-gradient(circle at 50% 0%, var(--cs-glow), transparent 70%); }
+
+.dept-card:hover { transform:translateY(-4px); }
+.dept-card.mech:hover { border-color:var(--mech-accent); box-shadow:0 0 30px var(--mech-glow); }
+.dept-card.mech:hover::before { opacity:1; }
+.dept-card.cs:hover   { border-color:var(--cs-accent);  box-shadow:0 0 30px var(--cs-glow); }
+.dept-card.cs:hover::before   { opacity:1; }
+
+.dept-icon { font-size:36px; margin-bottom:12px; }
+
+.dept-name {
+  font-size:15px; font-weight:800;
+  margin-bottom:4px;
+}
+.dept-card.mech .dept-name { color:var(--mech-accent); }
+.dept-card.cs   .dept-name { color:var(--cs-accent); }
+
+.dept-count { font-size:12px; color:var(--text2); }
+
+/* ── MAIN APP ── */
+#app { display:none; position:relative; z-index:1; }
+
+/* top bar */
+.topbar {
+  position:sticky; top:0; z-index:50;
+  background:rgba(8,12,22,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:14px 20px;
+  display:flex; align-items:center; gap:14px;
+}
+
+.back-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:10px; padding:7px 14px;
+  font-family:'Cairo',sans-serif; font-size:13px; font-weight:700;
+  color:var(--text2); cursor:pointer; transition:all .2s;
+}
+.back-btn:hover { color:var(--text); border-color:rgba(255,255,255,0.2); }
+
+.topbar-info { flex:1; }
+.topbar-dept { font-size:16px; font-weight:900; }
+.topbar-sub  { font-size:11px; color:var(--text2); margin-top:1px; }
+
+.accent-dot {
+  width:8px; height:8px; border-radius:50%;
+  display:inline-block; margin-left:6px;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100%{ box-shadow:0 0 0 0 currentColor; }
+  50%{ box-shadow:0 0 0 5px transparent; }
+}
+
+/* content */
+.content { padding:24px 16px 60px; max-width:680px; margin:0 auto; }
+
+/* day block */
+.day-block {
+  margin-bottom:24px;
+  animation:fadeUp .4s ease both;
+}
+
+.day-header {
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:14px;
+}
+
+.day-badge {
+  font-size:11px; font-weight:700; letter-spacing:.06em;
+  padding:5px 14px; border-radius:50px;
+  border:1px solid;
+}
+
+.day-date { font-size:12px; color:var(--text2); }
+
+.day-name { font-size:18px; font-weight:900; }
+
+/* session header */
+.session-row {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; margin-bottom:10px;
+}
+
+.session-pill {
+  font-size:11px; font-weight:700;
+  padding:6px 12px; border-radius:8px;
+  border:1px solid; text-align:center;
+}
+
+/* exam item */
+.exam-item {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:15px 16px;
+  margin-bottom:10px;
+  display:flex; align-items:center; gap:14px;
+  position:relative; overflow:hidden;
+  transition:border-color .2s, transform .15s;
+}
+
+.exam-item:hover { transform:translateX(-3px); }
+
+.exam-stripe {
+  position:absolute; right:0; top:0; bottom:0; width:3px;
+  border-radius:0 16px 16px 0;
+}
+
+.exam-num {
+  width:34px; height:34px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; font-weight:900; flex-shrink:0;
+}
+
+.exam-body { flex:1; min-width:0; }
+.exam-name { font-size:15px; font-weight:700; margin-bottom:4px; }
+.exam-meta { display:flex; gap:10px; flex-wrap:wrap; }
+.exam-meta span { font-size:11px; color:var(--text2); }
+.exam-meta strong { color:rgba(200,220,255,.85); }
+
+.session-tag {
+  font-size:10px; font-weight:700; letter-spacing:.04em;
+  padding:2px 8px; border-radius:20px; border:1px solid;
+  flex-shrink:0; align-self:flex-start; margin-top:2px;
+}
+
+/* add to calendar btn */
+.cal-btn {
+  background:transparent; border:1px solid var(--border);
+  border-radius:10px; padding:7px 12px;
+  font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;
+  color:var(--text2); cursor:pointer; transition:all .2s;
+  white-space:nowrap; flex-shrink:0;
+}
+.cal-btn:hover { color:var(--text); }
+
+/* mech colors */
+.mech .day-badge   { color:var(--mech-accent); border-color:rgba(59,138,255,.3); background:rgba(59,138,255,.08); }
+.mech .session-pill{ color:rgba(59,138,255,.85); border-color:rgba(59,138,255,.25); background:rgba(59,138,255,.07); }
+.mech .exam-stripe { background:linear-gradient(180deg,var(--mech-accent),#1a4fd6); }
+.mech .exam-num    { background:linear-gradient(135deg,#1a4fd6,var(--mech-accent)); color:#fff; box-shadow:0 3px 10px rgba(59,138,255,.3); }
+.mech .session-tag { color:var(--mech-accent); border-color:rgba(59,138,255,.3); background:rgba(59,138,255,.08); }
+.mech .cal-btn:hover{ border-color:var(--mech-accent); color:var(--mech-accent); }
+.mech .topbar-dept { color:var(--mech-accent); }
+.mech .accent-dot  { background:var(--mech-accent); color:var(--mech-accent); }
+
+/* cs colors */
+.cs .day-badge   { color:var(--cs-accent); border-color:rgba(0,229,200,.3); background:rgba(0,229,200,.08); }
+.cs .session-pill{ color:rgba(0,229,200,.85); border-color:rgba(0,229,200,.25); background:rgba(0,229,200,.07); }
+.cs .exam-stripe { background:linear-gradient(180deg,var(--cs-accent),#009e8a); }
+.cs .exam-num    { background:linear-gradient(135deg,#008a7a,var(--cs-accent)); color:#fff; box-shadow:0 3px 10px rgba(0,229,200,.3); }
+.cs .session-tag { color:var(--cs-accent); border-color:rgba(0,229,200,.3); background:rgba(0,229,200,.08); }
+.cs .cal-btn:hover{ border-color:var(--cs-accent); color:var(--cs-accent); }
+.cs .topbar-dept { color:var(--cs-accent); }
+.cs .accent-dot  { background:var(--cs-accent); color:var(--cs-accent); }
+
+/* toast */
+#toast {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:#1a2540; border:1px solid rgba(59,138,255,.3);
+  border-radius:50px; padding:10px 22px;
+  font-size:13px; font-weight:600; color:#fff;
+  transition:transform .3s ease; z-index:999; white-space:nowrap;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);
+}
+#toast.show { transform:translateX(-50%) translateY(0); }
+
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-badge">كلية البدائع — ١٤٤٧/١٤٤٨ هـ</div>
+  <h1 class="splash-title">جدول الاختبارات <br><em class="blue">النهائية</em></h1>
+  <p class="splash-sub">اختر تخصصك لعرض جدولك الكامل</p>
+  <div class="dept-cards">
+    <div class="dept-card mech" onclick="openDept('mech')">
+      <div class="dept-icon">🔧</div>
+      <div class="dept-name">التقنية الميكانيكية</div>
+      <div class="dept-count">10 اختبارات</div>
+    </div>
+    <div class="dept-card cs" onclick="openDept('cs')">
+      <div class="dept-icon">💻</div>
+      <div class="dept-name">الحاسب وتقنية المعلومات</div>
+      <div class="dept-count">12 اختبار</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar" id="topbar">
+    <button class="back-btn" onclick="goBack()">→ رجوع</button>
+    <div class="topbar-info">
+      <div class="topbar-dept" id="topbar-dept">
+        <span class="accent-dot"></span>
+        <span id="dept-label"></span>
+      </div>
+      <div class="topbar-sub">كلية البدائع — الاختبارات النهائية</div>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<div id="toast">✅ تمت الإضافة للتقويم</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+
+const DEPTS = {
+  mech: {
+    label: 'التقنية الميكانيكية',
+    days: [
+      {
+        day:'الأحد', hijri:'١٤٤٧/١٢/٢١', miladi:'15 يونيو 2026', isoDate:'2026-06-15',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'نظام الإشعال',      code:'منمر-262', room:'قاعة النشاط'},
+          {session:1, time:'07:45–09:15', name:'تشخيص الأعطال',     code:'منمر-281', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'الرياضيات',          code:'رياض-121', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الاثنين', hijri:'١٤٤٧/١٢/٢٢', miladi:'16 يونيو 2026', isoDate:'2026-06-16',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'الكتابة الفنية',          code:'عربي-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'أساسيات ريادة الأعمال',   code:'رياد-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'ريادة الأعمال في مجال المركبات', code:'رياد-232', room:'مبنى A5'},
+        ]
+      },
+      {
+        day:'الثلاثاء', hijri:'١٤٤٧/١٢/٢٣', miladi:'17 يونيو 2026', isoDate:'2026-06-17',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'لغة إنجليزية 1',    code:'انجل-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'لغة إنجليزية (3)',  code:'انجل-103', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الأربعاء', hijri:'١٤٤٧/١٢/٢٤', miladi:'18 يونيو 2026', isoDate:'2026-06-18',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'الفيزياء',                     code:'فيزى-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'السلوك الوظيفي والمستقبل المهني', code:'اسلك-201', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الخميس', hijri:'١٤٤٧/١٢/٢٥', miladi:'19 يونيو 2026', isoDate:'2026-06-19',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'الدراسات الإسلامية',       code:'اسلم-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'الأنظمة الكهربائية والألكترونية', code:'منمر-242', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الأحد', hijri:'١٤٤٧/١٢/٢٨', miladi:'22 يونيو 2026', isoDate:'2026-06-22',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'لغة إنجليزية (2)',  code:'انجل-102', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'مبادئ الكهرباء والإلكترونيات', code:'مكمر-141', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الاثنين', hijri:'١٤٤٧/١٢/٢٩', miladi:'23 يونيو 2026', isoDate:'2026-06-23',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'نظام الفرامل',              code:'منمر-131', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'تخطيط وإدارة ورش السيارات', code:'منمر-271', room:'مبنى A4'},
+        ]
+      },
+      {
+        day:'الثلاثاء', hijri:'١٤٤٨/١/١', miladi:'24 يونيو 2026', isoDate:'2026-06-24',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'نظام نقل القدرة',      code:'منمر-251', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'نظام التعليق والتوجيه', code:'منمر-252', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الأربعاء', hijri:'١٤٤٨/١/٢', miladi:'25 يونيو 2026', isoDate:'2026-06-25',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'محركات السيارات',    code:'منمر-121', room:'قاعة النشاط'},
+          {session:1, time:'07:45–09:15', name:'نظام الوقود (ديزل)', code:'منمر-264', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'السلامة والصحة المهنية', code:'منمر-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'نظام الوقود (بنزين)', code:'منمر-261', room:'مبنى A4'},
+        ]
+      },
+    ]
+  },
+
+  cs: {
+    label: 'الحاسب وتقنية المعلومات',
+    days: [
+      {
+        day:'الأحد', hijri:'١٤٤٧/١٢/٢١', miladi:'15 يونيو 2026', isoDate:'2026-06-15',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'نظم التشغيل 2', code:'داعم-252', room:'مبنى A4'},
+          {session:2, time:'09:30–11:00', name:'الرياضيات',      code:'رياض-101', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الاثنين', hijri:'١٤٤٧/١٢/٢٢', miladi:'16 يونيو 2026', isoDate:'2026-06-16',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'الكتابة الفنية',            code:'عربي-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'أساسيات ريادة الأعمال',    code:'رياد-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'لغة إنجليزية (4)',          code:'انجل-204', room:'مبنى A4'},
+        ]
+      },
+      {
+        day:'الثلاثاء', hijri:'١٤٤٧/١٢/٢٣', miladi:'17 يونيو 2026', isoDate:'2026-06-17',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'لغة إنجليزية 1',  code:'انجل-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'لغة إنجليزية (3)', code:'انجل-103', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'ربط الشبكات',       code:'شبكا-241', room:'مبنى A4'},
+          {session:1, time:'07:45–09:15', name:'موضوعات مختارة',    code:'شبكا-285', room:'مبنى الحاسب A1'},
+        ]
+      },
+      {
+        day:'الأربعاء', hijri:'١٤٤٧/١٢/٢٤', miladi:'18 يونيو 2026', isoDate:'2026-06-18',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'الفيزياء',                      code:'فيزى-101', room:'قاعة النشاط'},
+          {session:1, time:'07:45–09:15', name:'التوجيه والتحويل 1',            code:'شبكا-121', room:'مبنى A4'},
+          {session:2, time:'09:30–11:00', name:'السلوك الوظيفي والمستقبل المهني', code:'اسلك-201', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الخميس', hijri:'١٤٤٧/١٢/٢٥', miladi:'19 يونيو 2026', isoDate:'2026-06-19',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'الدراسات الإسلامية',      code:'اسلم-101', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'ريادة أعمال الحاسب وتقنية المعلومات', code:'رياد-212', room:'مبنى A4'},
+        ]
+      },
+      {
+        day:'الأحد', hijri:'١٤٤٧/١٢/٢٨', miladi:'22 يونيو 2026', isoDate:'2026-06-22',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'لغة إنجليزية (2)',    code:'انجل-102', room:'قاعة النشاط'},
+          {session:2, time:'09:30–11:00', name:'التوجيه والتحويل (2)', code:'شبكا-222', room:'مبنى A4'},
+        ]
+      },
+      {
+        day:'الاثنين', hijri:'١٤٤٧/١٢/٢٩', miladi:'23 يونيو 2026', isoDate:'2026-06-23',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'مبادئ شبكات الحاسب', code:'شبكا-111', room:'مبنى الحاسب A1'},
+          {session:2, time:'09:30–11:00', name:'نظم التشغيل 1',        code:'داعم-151', room:'قاعة النشاط'},
+        ]
+      },
+      {
+        day:'الثلاثاء', hijri:'١٤٤٨/١/١', miladi:'24 يونيو 2026', isoDate:'2026-06-24',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'تجميع الحاسب وتشغيله', code:'حاسب-121', room:'قاعة النشاط'},
+          {session:1, time:'07:45–09:15', name:'أمن الشبكات المتقدم',  code:'شبكا-232', room:'مبنى A4'},
+          {session:2, time:'09:30–11:00', name:'مقدمة في أمن الشبكات', code:'شبكا-231', room:'مبنى الحاسب A1'},
+        ]
+      },
+      {
+        day:'الأربعاء', hijri:'١٤٤٨/١/٢', miladi:'25 يونيو 2026', isoDate:'2026-06-25',
+        exams:[
+          {session:1, time:'07:45–09:15', name:'التأهيل للشهادات الاحترافية', code:'حاسب-280', room:'مبنى A4'},
+        ]
+      },
+    ]
+  }
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentDept = null;
+
+function openDept(dept) {
+  currentDept = dept;
+  const data = DEPTS[dept];
+  document.getElementById('splash').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'block';
+  app.className = dept;
+  document.getElementById('dept-label').textContent = data.label;
+
+  renderContent(dept);
+}
+
+function goBack() {
+  document.getElementById('splash').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  currentDept = null;
+}
+
+function renderContent(dept) {
+  const data = DEPTS[dept];
+  const content = document.getElementById('content');
+  const isMech = dept === 'mech';
+  const accent = isMech ? '#3b8aff' : '#00e5c8';
+
+  let html = '';
+  data.days.forEach((d, di) => {
+    const s1 = d.exams.filter(e => e.session === 1);
+    const s2 = d.exams.filter(e => e.session === 2);
+
+    html += `<div class="day-block" style="animation-delay:${di*0.07}s">`;
+
+    // day header
+    html += `<div class="day-header">
+      <div>
+        <div class="day-name">${d.day}</div>
+        <div class="day-date">${d.miladi} — ${d.hijri} هـ</div>
+      </div>
+      <div class="day-badge">${d.exams.length} اختبار${d.exams.length>1?'ات':''}</div>
+    </div>`;
+
+    // render exams grouped by session
+    [1,2].forEach(sn => {
+      const exs = d.exams.filter(e=>e.session===sn);
+      if(!exs.length) return;
+      const timeLabel = sn===1 ? '07:45 – 09:15' : '09:30 – 11:00';
+      html += `<div class="session-pill" style="margin-bottom:8px">الفترة ${sn===1?'الأولى':'الثانية'} &nbsp;·&nbsp; ${timeLabel}</div>`;
+      exs.forEach((ex, ei) => {
+        const idx = d.exams.indexOf(ex);
+        html += `<div class="exam-item">
+          <div class="exam-stripe"></div>
+          <div class="exam-num">${idx+1}</div>
+          <div class="exam-body">
+            <div class="exam-name">${ex.name}</div>
+            <div class="exam-meta">
+              <span>🔖 <strong>${ex.code}</strong></span>
+              <span>📍 ${ex.room}</span>
+            </div>
+          </div>
+          <button class="cal-btn" onclick="addToCalendar('${d.isoDate}','${ex.name}','${ex.code}','${ex.room}',${sn})">📅 أضف</button>
+        </div>`;
+      });
+    });
+
+    html += `</div>`;
+  });
+
+  content.innerHTML = html;
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+function addToCalendar(isoDate, name, code, room, session) {
+  const startHour = session === 1 ? '07:45' : '09:30';
+  const endHour   = session === 1 ? '09:15' : '11:00';
+
+  const startStr = `${isoDate}T${startHour}:00`;
+  const endStr   = `${isoDate}T${endHour}:00`;
+
+  // Format for Google Calendar
+  const fmt = s => s.replace(/[-:]/g,'');
+  const gcStart = fmt(startStr);
+  const gcEnd   = fmt(endStr);
+  const title   = encodeURIComponent(`اختبار: ${name} (${code})`);
+  const details = encodeURIComponent(`المقر: ${room}\nالرمز: ${code}`);
+  const gcUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${gcStart}/${gcEnd}&details=${details}`;
+
+  // Also generate .ics
+  const icsContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//KalyaBadayea//Exams//AR',
+    'BEGIN:VEVENT',
+    `DTSTART:${gcStart}`,
+    `DTEND:${gcEnd}`,
+    `SUMMARY:اختبار: ${name}`,
+    `DESCRIPTION:الرمز: ${code}\\nالمقر: ${room}`,
+    `LOCATION:${room}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT30M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:تذكير الاختبار',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([icsContent], {type:'text/calendar;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `exam-${code}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  showToast('📅 تم تحميل ملف التقويم (.ics)');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
